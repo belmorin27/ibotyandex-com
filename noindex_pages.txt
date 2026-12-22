@@ -1,2 +1,0 @@
-# Pages that carry noindex on purpose (gates_robots.py reads this; not uploaded).
-/404.html
