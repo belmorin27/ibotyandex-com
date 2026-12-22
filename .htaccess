@@ -1,0 +1,29 @@
+# One address per page: https, no www, no index.html. nginx front sends X-Forwarded-Proto=https (probed 30.10.2026; mod_rewrite %{HTTPS} is always off here).
+ErrorDocument 404 /404.html
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://ibotyandex.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{THE_REQUEST} \s/(.*/)?index\.html[\s?]
+RewriteRule ^(.*/)?index\.html$ https://ibotyandex.com/$1 [R=301,L]
+# nginx serves existing .txt/.svg past this file; deploy stores them as NAME.apx (htaccess.shadow_name).
+RewriteCond %{THE_REQUEST} \.apx[\s?]
+RewriteRule ^ - [R=404,L]
+RewriteCond %{REQUEST_FILENAME}.apx -f
+RewriteRule ^(.+\.(?:txt|svg))$ $1.apx [L]
+<FilesMatch "\.txt\.apx$">
+ForceType "text/plain; charset=utf-8"
+</FilesMatch>
+<FilesMatch "\.svg\.apx$">
+ForceType "image/svg+xml"
+</FilesMatch>
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ https://ibotyandex.com/$1/ [R=301,L]
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

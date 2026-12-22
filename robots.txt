@@ -1,0 +1,11 @@
+User-agent: YandexDirect
+Disallow:
+
+User-agent: *
+Allow: /
+Disallow: /*?
+Disallow: /*%
+Disallow: /*=
+Disallow: /*&
+Disallow: /api/
+Sitemap: https://ibotyandex.com/sitemap.xml
